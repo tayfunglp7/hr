@@ -1,0 +1,131 @@
+@model List<HR.Models.Personel>
+
+@{
+    ViewData["Title"] = "Pasif Personeller";
+}
+
+<div class="container-fluid">
+
+    @if (TempData["Basarili"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i>
+            @TempData["Basarili"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    @if (TempData["Uyari"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            @TempData["Uyari"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Pasif Personeller (@Model.Count)</h5>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Personel Listesine Dön
+            </a>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-archive fs-1 d-block mb-3"></i>
+                <h5>Pasif personel bulunmuyor.</h5>
+                <p class="mb-0">Pasife alınan personeller burada görüntülenecektir.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Personel</th>
+                            <th>Departman</th>
+                            <th>Pozisyon</th>
+                            <th>İletişim</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{
+                            int sira = 1;
+                        }
+
+                        @foreach (var personel in Model)
+                        {
+                            <tr>
+                                <td class="text-muted">@sira</td>
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrEmpty(personel.FotografYolu))
+                                        {
+                                            <img src="@personel.FotografYolu" alt="@personel.TamAd" class="rounded-circle"
+                                                 style="width:45px; height:45px; object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-circle bg-secondary-subtle text-secondary
+                                                d-flex align-items-center justify-content-center fw-bold"
+                                                 style="width:45px; height:45px; flex-shrink:0;">
+                                                @personel.PersonelAd.Substring(0, 1)@personel.PersonelSoyad.Substring(0, 1)
+                                            </div>
+                                        }
+
+                                        <div>
+                                            <span class="fw-semibold">@personel.TamAd</span>
+                                            <div class="text-muted small">
+                                                @personel.PersonelCinsiyet
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        @(string.IsNullOrEmpty(personel.DepartmanAdi)
+                                            ? "Departman bulunamadı"
+                                            : personel.DepartmanAdi)
+                                    </span>
+                                </td>
+
+                                <td>@personel.PersonelPozisyon</td>
+
+                                <td class="small">
+                                    <div>@personel.PersonelTelefon</div>
+                                    <div class="text-muted">@personel.PersonelEposta</div>
+                                </td>
+
+                                <td>
+                                    <form asp-action="GeriYukle" method="post"
+                                          onsubmit="return confirm('Bu personeli yeniden aktifleştirmek istiyor musunuz?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@personel.PersonelId" />
+
+                                        <button type="submit" class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                            Geri Yükle
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                            sira++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,281 @@
+@model List<HR.Models.Izin>
+
+@{
+    ViewData["Title"] = "İzinler";
+
+    bool filtreVar =
+        !string.IsNullOrWhiteSpace(ViewBag.Arama as string) ||
+        !string.IsNullOrWhiteSpace(ViewBag.Departman as string) ||
+        !string.IsNullOrWhiteSpace(ViewBag.IzinTipi as string) ||
+        !string.IsNullOrWhiteSpace(ViewBag.Durum as string);
+}
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i>
+        @TempData["Basarili"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Uyari"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i>
+        @TempData["Uyari"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" asp-action="Index">
+            <div class="d-flex flex-wrap align-items-end gap-3">
+
+                <div class="flex-grow-1" style="min-width: 180px;">
+                    <label class="form-label">Personel</label>
+                    <input type="text" name="arama" value="@ViewBag.Arama" class="form-control"
+                           placeholder="Personel adı soyadı" />
+                </div>
+
+                <div class="flex-grow-1" style="min-width: 150px;">
+                    <label class="form-label">Departman</label>
+                    <select name="departman" class="form-select">
+                        <option value="">Tümü</option>
+                        @foreach (var departman in ViewBag.Departmanlar)
+                        {
+                            <option value="@departman.DepartmanAd" selected="@(ViewBag.Departman == departman.DepartmanAd)">
+                                @departman.DepartmanAd
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="flex-grow-1" style="min-width: 150px;">
+                    <label class="form-label">İzin Türü</label>
+                    <select name="izinTipi" class="form-select">
+                        <option value="">Tümü</option>
+                        <option value="Yıllık" selected="@(ViewBag.IzinTipi == "Yıllık")">Yıllık</option>
+                        <option value="Mazeret" selected="@(ViewBag.IzinTipi == "Mazeret")">Mazeret</option>
+                        <option value="Hastalık" selected="@(ViewBag.IzinTipi == "Hastalık")">Hastalık</option>
+                        <option value="Ücretsiz" selected="@(ViewBag.IzinTipi == "Ücretsiz")">Ücretsiz</option>
+                    </select>
+                </div>
+
+                <div class="flex-grow-1" style="min-width: 150px;">
+                    <label class="form-label">Durum</label>
+                    <select name="durum" class="form-select">
+                        <option value="">Tümü</option>
+                        <option value="Beklemede" selected="@(ViewBag.Durum == "Beklemede")">Beklemede</option>
+                        <option value="Onaylandı" selected="@(ViewBag.Durum == "Onaylandı")">Onaylandı</option>
+                        <option value="Reddedildi" selected="@(ViewBag.Durum == "Reddedildi")">Reddedildi</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i> Ara
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Temizle
+                    </a>
+                </div>
+
+                <div class="d-flex gap-2 ms-auto">
+                    <a asp-action="Pasifler" class="btn btn-outline-secondary" title="Pasifler">
+                        <i class="bi bi-archive"></i>
+                    </a>
+
+                    <a asp-action="IzinleriIndir" class="btn btn-outline-success" title="Dışa Aktar">
+                        <i class="bi bi-download"></i>
+                    </a>
+
+                    <a asp-action="Create" class="btn btn-success" title="Yeni İzin">
+                        <i class="bi bi-plus-lg"></i>
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">
+            <i class="bi bi-calendar-check me-1"></i>
+            Kayıtlı İzinler (@Model.Count)
+        </span>
+    </div>
+
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <div class="text-center text-muted py-5">
+
+                @if (filtreVar)
+                {
+                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                    <h5 class="fw-semibold">Aramanızla eşleşen izin bulunamadı.</h5>
+                    <p>Farklı bir personel adı veya filtre kriteri deneyebilirsiniz.</p>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary mt-2">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Aramayı Temizle
+                    </a>
+                }
+                else
+                {
+                    <i class="bi bi-calendar2-x fs-1 d-block mb-3"></i>
+                    <h5 class="fw-semibold">Henüz izin kaydı bulunmuyor.</h5>
+                    <p>İlk izin kaydınızı oluşturarak başlayabilirsiniz.</p>
+
+                    <a asp-action="Create" class="btn btn-success mt-2">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        İlk İzni Ekle
+                    </a>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Personel</th>
+                            <th>Departman</th>
+                            <th>İzin Tipi</th>
+                            <th>Başlangıç</th>
+                            <th>Bitiş</th>
+                            <th class="text-center">Gün</th>
+                            <th class="text-center">Durum</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{
+                            int siraNo = 0;
+                        }
+
+                        @foreach (var izin in Model)
+                        {
+                            <tr>
+                                <td>@(++siraNo)</td>
+
+                                <td>
+                                    <a asp-controller="Personel" asp-action="Details" asp-route-id="@izin.PersonelId"
+                                       class="fw-semibold text-decoration-none">
+                                        @izin.PersonelAdSoyad
+                                    </a>
+                                </td>
+
+                                <td>
+                                    <span class="text-muted">@izin.DepartmanAdi</span>
+                                </td>
+
+                                <td>
+                                    @if (izin.IzinTipi == "Yıllık")
+                                    {
+                                        <span class="badge bg-secondary">Yıllık</span>
+                                    }
+                                    else if (izin.IzinTipi == "Mazeret")
+                                    {
+                                        <span class="badge bg-warning text-dark">Mazeret</span>
+                                    }
+                                    else if (izin.IzinTipi == "Hastalık")
+                                    {
+                                        <span class="badge bg-danger">Hastalık</span>
+                                    }
+                                    else if (izin.IzinTipi == "Ücretsiz")
+                                    {
+                                        <span class="badge bg-success">Ücretsiz</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@izin.IzinTipi</span>
+                                    }
+                                </td>
+
+                                <td class="small">@izin.BaslangicTarihi.ToString("dd.MM.yyyy")</td>
+                                <td class="small">@izin.BitisTarihi.ToString("dd.MM.yyyy")</td>
+
+                                <td class="text-center">
+                                    <span class="fw-semibold">@izin.GunSayisi</span>
+                                </td>
+
+                                <td class="text-center">
+                                    @if (izin.Durum == "Beklemede")
+                                    {
+                                        <span class="badge bg-warning text-dark">Beklemede</span>
+                                    }
+                                    else if (izin.Durum == "Onaylandı")
+                                    {
+                                        <span class="badge bg-success">Onaylandı</span>
+                                    }
+                                    else if (izin.Durum == "Reddedildi")
+                                    {
+                                        <span class="badge bg-danger">Reddedildi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@izin.Durum</span>
+                                    }
+                                </td>
+
+                                <td class="text-end text-nowrap">
+                                    @if (izin.Durum == "Beklemede")
+                                    {
+                                        <form asp-action="Onayla" asp-route-id="@izin.IzinId" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-success" title="İzni onayla">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="Reddet" asp-route-id="@izin.IzinId" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-danger" title="İzni reddet">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (izin.Durum == "Onaylandı" || izin.Durum == "Reddedildi")
+                                    {
+                                        <form asp-action="BeklemeyeAl" asp-route-id="@izin.IzinId" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-warning" title="Tekrar beklemeye al">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <a asp-action="Details" asp-route-id="@izin.IzinId" class="btn btn-sm btn-primary me-1"
+                                       title="Detaylar">
+                                        <i class="bi bi-info-circle-fill"></i>
+                                    </a>
+
+                                    <a asp-action="Edit" asp-route-id="@izin.IzinId" class="btn btn-sm btn-warning"
+                                       title="Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a asp-action="Delete" asp-route-id="@izin.IzinId" class="btn btn-sm btn-danger"
+                                       title="Sil">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,276 @@
+@model List<HR.Models.Personel>
+
+@{
+    ViewData["Title"] = "Personeller";
+
+    bool filtreVar =
+        !string.IsNullOrWhiteSpace(ViewBag.AramaKelimesi as string)
+        || ViewBag.DepartmanId != null
+        || !string.IsNullOrWhiteSpace(ViewBag.Cinsiyet as string);
+}
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i>
+        @TempData["Basarili"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form asp-action="Index" method="get">
+            <div class="d-flex flex-wrap align-items-end gap-3">
+
+                <div class="flex-grow-1" style="min-width: 200px;">
+                    <label class="form-label">Personel Ara</label>
+                    <input type="text" name="aramaKelimesi" value="@ViewBag.AramaKelimesi" class="form-control"
+                           placeholder="Ad, soyad, TC, telefon veya e-posta..." />
+                </div>
+
+                <div class="flex-grow-1" style="min-width: 150px;">
+                    <label class="form-label">Departman</label>
+                    <select name="departmanId" asp-items="ViewBag.Departmanlar" class="form-select">
+                        <option value="">Tüm departmanlar</option>
+                    </select>
+                </div>
+
+                <div class="flex-grow-1" style="min-width: 130px;">
+                    <label class="form-label">Cinsiyet</label>
+                    <select name="cinsiyet" class="form-select">
+                        <option value="">Tümü</option>
+                        <option value="Kadın" selected="@(ViewBag.Cinsiyet as string == "Kadın")">Kadın</option>
+                        <option value="Erkek" selected="@(ViewBag.Cinsiyet as string == "Erkek")">Erkek</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i> Ara
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Temizle
+                    </a>
+                </div>
+
+                <div class="d-flex gap-2 ms-auto">
+                    <a asp-action="Pasifler" class="btn btn-outline-secondary" title="Pasifler">
+                        <i class="bi bi-archive"></i>
+                    </a>
+
+                    <a asp-action="PersonelleriIndir" class="btn btn-outline-success" title="Dışa Aktar">
+                        <i class="bi bi-download"></i>
+                    </a>
+
+                    <a asp-action="Create" class="btn btn-success" title="Yeni Personel">
+                        <i class="bi bi-plus-lg"></i>
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">
+            <i class="bi bi-people me-1"></i>
+            Kayıtlı Personeller (@ViewBag.ToplamKayit)
+        </span>
+    </div>
+
+    <div class="card-body p-0">
+
+        @if (Model.Count == 0)
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+
+                @if (filtreVar)
+                {
+                    <h5 class="fw-semibold">Aramanızla eşleşen personel bulunamadı.</h5>
+                    <p>Farklı bir isim, soyisim, TC veya departman deneyebilirsiniz.</p>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary mt-2">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Aramayı Temizle
+                    </a>
+                }
+                else
+                {
+                    <h5 class="fw-semibold">Henüz personel bulunmuyor.</h5>
+                    <p>İlk personel kaydınızı oluşturarak başlayabilirsiniz.</p>
+
+                    <a asp-action="Create" class="btn btn-success mt-2">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        İlk Personeli Ekle
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Personel</th>
+                            <th>Departman</th>
+                            <th>Pozisyon</th>
+                            <th>İşe Giriş</th>
+                            <th>Kıdem</th>
+                            <th>İletişim</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{
+                            int sira = 1;
+                        }
+
+                        @foreach (var personel in Model)
+                        {
+                            int kidemYili =
+                                DateTime.Today.Year - personel.PersonelIseGirisTarihi.Year;
+
+                            if (personel.PersonelIseGirisTarihi.Date >
+                                DateTime.Today.AddYears(-kidemYili))
+                            {
+                                kidemYili--;
+                            }
+
+                            string tcMaskeli = !string.IsNullOrEmpty(personel.PersonelTc)
+                                && personel.PersonelTc.Length >= 3
+                                ? personel.PersonelTc.Substring(0, 3) + "********"
+                                : "***********";
+
+                            <tr>
+                                <td class="text-muted">@sira</td>
+
+                                <td>
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        @if (!string.IsNullOrEmpty(personel.FotografYolu))
+                                        {
+                                            <img src="@Url.Action("Fotograf", "Personel", new { id = personel.PersonelId })"
+                                                 alt="@personel.TamAd" class="rounded-circle"
+                                                 style="width:45px; height:45px; object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-circle bg-success-subtle text-success
+                                                d-flex align-items-center justify-content-center fw-bold"
+                                                 style="width:45px; height:45px; flex-shrink:0;">
+                                                @if (!string.IsNullOrEmpty(personel.PersonelAd))
+                                                {
+                                                    @personel.PersonelAd.Substring(0, 1)
+                                                }
+                                                @if (!string.IsNullOrEmpty(personel.PersonelSoyad))
+                                                {
+                                                    @personel.PersonelSoyad.Substring(0, 1)
+                                                }
+                                            </div>
+                                        }
+
+                                        <div class="text-start">
+                                            <a asp-action="Details" asp-route-id="@personel.PersonelId"
+                                               class="fw-semibold text-decoration-none">
+                                                @personel.TamAd
+                                            </a>
+
+                                            <div class="text-muted small">
+                                                @personel.PersonelCinsiyet
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        @personel.DepartmanAdi
+                                    </span>
+                                </td>
+
+                                <td>@personel.PersonelPozisyon</td>
+
+                                <td>
+                                    @personel.PersonelIseGirisTarihi.ToString("dd.MM.yyyy")
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-info">
+                                        @kidemYili yıl
+                                    </span>
+                                </td>
+
+                                <td class="small">
+                                    <div>@personel.PersonelTelefon</div>
+                                    <div class="text-muted">@personel.PersonelEposta</div>
+                                </td>
+
+                                <td class="text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@personel.PersonelId"
+                                       class="btn btn-sm btn-primary me-1" title="Detaylar">
+                                        <i class="bi bi-info-circle-fill"></i>
+                                    </a>
+
+                                    <a asp-action="Edit" asp-route-id="@personel.PersonelId" class="btn btn-sm btn-warning"
+                                       title="Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a asp-action="Delete" asp-route-id="@personel.PersonelId" class="btn btn-sm btn-danger"
+                                       title="Sil">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+
+                            sira++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (ViewBag.ToplamSayfa > 1)
+        {
+            <div class="card-footer bg-white d-flex justify-content-center border-top-0 pt-3">
+                <ul class="pagination pagination-sm mb-0">
+
+                    <li class="page-item @(ViewBag.MevcutSayfa == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-sayfa="@(ViewBag.MevcutSayfa - 1)"
+                           asp-route-aramaKelimesi="@ViewBag.AramaKelimesi" asp-route-departmanId="@ViewBag.DepartmanId"
+                           asp-route-cinsiyet="@ViewBag.Cinsiyet">
+                            Önceki
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= ViewBag.ToplamSayfa; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.MevcutSayfa ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-sayfa="@i"
+                               asp-route-aramaKelimesi="@ViewBag.AramaKelimesi" asp-route-departmanId="@ViewBag.DepartmanId"
+                               asp-route-cinsiyet="@ViewBag.Cinsiyet">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    <li class="page-item @(ViewBag.MevcutSayfa == ViewBag.ToplamSayfa ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-sayfa="@(ViewBag.MevcutSayfa + 1)"
+                           asp-route-aramaKelimesi="@ViewBag.AramaKelimesi" asp-route-departmanId="@ViewBag.DepartmanId"
+                           asp-route-cinsiyet="@ViewBag.Cinsiyet">
+                            Sonraki
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        }
+    </div>
+</div>

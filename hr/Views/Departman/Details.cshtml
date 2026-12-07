@@ -1,0 +1,140 @@
+@model HR.Models.Departman
+
+@{
+    ViewData["Title"] = "Departman Detayı";
+
+    var personeller = ViewBag.Personeller as List<HR.Models.Personel>
+                      ?? new List<HR.Models.Personel>();
+}
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-body border-bottom">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <h5 class="mb-0">@Model.DepartmanAd</h5>
+
+            <span class="badge bg-light text-dark border">
+                <i class="bi bi-people"></i> @Model.PersonelSayisi Personel
+            </span>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <h6 class="text-muted mb-3">Departman Bilgileri</h6>
+
+        <dl class="row mb-4">
+            <dt class="col-sm-4 fw-normal text-muted">Açıklama</dt>
+            <dd class="col-sm-8">
+                @(string.IsNullOrWhiteSpace(Model.Aciklama) ? "Açıklama girilmemiş." : Model.Aciklama)
+            </dd>
+
+            <dt class="col-sm-4 fw-normal text-muted">Kayıt Tarihi</dt>
+            <dd class="col-sm-8">@Model.CreatedDate.ToString("dd MMMM yyyy HH:mm")</dd>
+
+            <dt class="col-sm-4 fw-normal text-muted">Son Güncelleme</dt>
+            <dd class="col-sm-8">
+                @if (Model.UpdatedDate.HasValue)
+                {
+                    @Model.UpdatedDate.Value.ToString("dd MMMM yyyy HH:mm")
+                }
+                else
+                {
+                    <span class="text-muted">Henüz güncellenmemiş</span>
+                }
+            </dd>
+
+            <dt class="col-sm-4 fw-normal text-muted">Durum</dt>
+            <dd class="col-sm-8">
+                @if (Model.AktifMi)
+                {
+                    <span class="badge bg-success">Aktif</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Pasif</span>
+                }
+            </dd>
+        </dl>
+    </div>
+
+    <div class="card-footer bg-white">
+        <a asp-action="Edit" asp-route-id="@Model.DepartmanId" class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil"></i> Düzenle
+        </a>
+        <a asp-action="Delete" asp-route-id="@Model.DepartmanId" class="btn btn-danger btn-sm">
+            <i class="bi bi-trash"></i> Sil
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Listeye dön
+        </a>
+    </div>
+
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-body border-bottom">
+        <h6 class="mb-0">Departman Personelleri</h6>
+        <small class="text-muted">Bu departmanda çalışan aktif personeller</small>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Personel</th>
+                    <th>Pozisyon</th>
+                    <th>İşe Giriş Tarihi</th>
+                    <th>Durum</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (personeller.Count > 0)
+                {
+                    @foreach (var personel in personeller)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (!string.IsNullOrWhiteSpace(personel.FotografYolu))
+                                    {
+                                        <img src="@personel.FotografYolu" alt="Personel fotoğrafı" class="rounded-circle"
+                                             style="width:40px; height:40px; object-fit:cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center"
+                                             style="width:40px; height:40px;">
+                                            <i class="bi bi-person text-muted"></i>
+                                        </div>
+                                    }
+
+                                    <span>@personel.PersonelAd @personel.PersonelSoyad</span>
+                                </div>
+                            </td>
+                            <td>@personel.PersonelPozisyon</td>
+                            <td>@personel.PersonelIseGirisTarihi.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <span class="badge bg-success">Aktif</span>
+                            </td>
+                            <td>
+                                <a asp-controller="Personel" asp-action="Details" asp-route-id="@personel.PersonelId"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Detay
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            Bu departmanda henüz aktif personel bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,85 @@
+@model List<HR.Models.Departman>
+
+@{
+    ViewData["Title"] = "Pasif Departmanlar";
+}
+
+<div class="container-fluid">
+
+    @if (TempData["Basarili"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i>
+            @TempData["Basarili"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Pasif Departmanlar (@Model.Count)</h5>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Departmanlara Dön
+            </a>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-archive fs-1 d-block mb-3"></i>
+                <h5>Pasif departman bulunmuyor.</h5>
+                <p class="mb-0">Pasife alınan departmanlar burada görüntülenecektir.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Departman Adı</th>
+                            <th>Açıklama</th>
+                            <th>Personel Sayısı</th>
+                            <th>Kayıt Tarihi</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{
+                            int sira = 1;
+                        }
+
+                        @foreach (var departman in Model)
+                        {
+                            <tr>
+                                <td class="text-muted">@sira</td>
+                                <td class="fw-semibold">@departman.DepartmanAd</td>
+                                <td>@departman.Aciklama</td>
+                                <td>@departman.PersonelSayisi</td>
+                                <td>@departman.CreatedDate.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    <form asp-action="GeriYukle" method="post"
+                                          onsubmit="return confirm('Bu departmanı yeniden aktifleştirmek istiyor musunuz?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@departman.DepartmanId" />
+
+                                        <button type="submit" class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                            Geri Yükle
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                            sira++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
