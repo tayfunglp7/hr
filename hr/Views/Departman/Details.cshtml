@@ -98,7 +98,8 @@
                                 <div class="d-flex align-items-center gap-2">
                                     @if (!string.IsNullOrWhiteSpace(personel.FotografYolu))
                                     {
-                                        <img src="@personel.FotografYolu" alt="Personel fotoğrafı" class="rounded-circle"
+                                        <img src="@Url.Action("Fotograf", "Personel", new { id = personel.PersonelId })"
+                                             alt="Personel fotoğrafı" class="rounded-circle"
                                              style="width:40px; height:40px; object-fit:cover;" />
                                     }
                                     else

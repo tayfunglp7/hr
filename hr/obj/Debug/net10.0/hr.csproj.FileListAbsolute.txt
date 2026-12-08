@@ -136,3 +136,9 @@ C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\obj\Debug\net10.0\refint\hr.dll
 C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\obj\Debug\net10.0\hr.pdb
 C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\obj\Debug\net10.0\hr.genruntimeconfig.cache
 C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\obj\Debug\net10.0\ref\hr.dll
+C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\bin\Debug\net10.0\publish\web.config
+C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\bin\Debug\net10.0\publish\appsettings.Development.json
+C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\bin\Debug\net10.0\publish\appsettings.json
+C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\bin\Debug\net10.0\publish\hr.deps.json
+C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\bin\Debug\net10.0\publish\hr.runtimeconfig.json
+C:\Users\tayfu\OneDrive\Belgeler\dev\hr\hr\bin\Debug\net10.0\publish\hr.staticwebassets.endpoints.json
